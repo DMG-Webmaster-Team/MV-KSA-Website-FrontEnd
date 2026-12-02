@@ -137,7 +137,8 @@ export default function ModelsGallery({
   const t = useTranslations();
   const swiperRef = useRef<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [popupOpen, setPopupOpen] = useState(false);
+  // Index of the model the popup opens on; null = closed.
+  const [popupIndex, setPopupIndex] = useState<number | null>(null);
 
   const models = (data.Models ?? []).filter((m) => m.Image?.data?.attributes);
   if (models.length === 0) return null;
@@ -173,6 +174,14 @@ export default function ModelsGallery({
             centeredSlides
             spaceBetween={20}
             loop={multiple}
+            // Swiper's onClick skips drags, so swiping never opens the popup.
+            onClick={(swiper, event) => {
+              if ((event.target as Element).closest("a, button")) return;
+              const real = Number(
+                swiper.clickedSlide?.getAttribute("data-swiper-slide-index")
+              );
+              if (!Number.isNaN(real)) setPopupIndex(real % models.length);
+            }}
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
               setActiveIndex(swiper.realIndex % models.length);
@@ -188,7 +197,7 @@ export default function ModelsGallery({
                   key={index}
                   className="!w-[85%] max-w-[1024px] md:!w-[68%]"
                 >
-                  <div className="group relative aspect-[4/5] w-full overflow-hidden sm:aspect-[1024/576]">
+                  <div className="group relative aspect-[4/5] w-full cursor-pointer overflow-hidden sm:aspect-[1024/576]">
                     <Image
                       src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${image.url}`}
                       alt={image.alternativeText ?? model.Title ?? ""}
@@ -246,7 +255,7 @@ export default function ModelsGallery({
           )}
           <button
             type="button"
-            onClick={() => setPopupOpen(true)}
+            onClick={() => setPopupIndex(activeIndex)}
             className="flex shrink-0 items-center gap-3 rounded-sm bg-Gray05 px-4 py-3 text-sm font-bold text-primary transition-all duration-500 hover:bg-[#DDDDDD] md:text-base"
           >
             {t("Buttons.all_images")}
@@ -258,9 +267,10 @@ export default function ModelsGallery({
       </section>
 
       <AnimatePresence>
-        {popupOpen && (
+        {popupIndex !== null && (
           <GalleryPopup
-            onClickHandle={() => setPopupOpen(false)}
+            onClickHandle={() => setPopupIndex(null)}
+            initialIndex={popupIndex}
             Images={popupImages}
             renderOverlay={(index) =>
               models[index] ? <ModelCaption model={models[index]} /> : null

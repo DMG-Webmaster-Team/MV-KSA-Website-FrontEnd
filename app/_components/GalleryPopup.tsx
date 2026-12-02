@@ -16,11 +16,14 @@ export default function GalleryPopup({
   Images,
   onClickHandle,
   renderOverlay,
+  initialIndex = 0,
 }: {
   Images: singleImage[];
   onClickHandle: () => void;
   /** Optional content drawn over each main slide (e.g. model captions). */
   renderOverlay?: (index: number) => React.ReactNode;
+  /** Slide to show first. */
+  initialIndex?: number;
 }) {
   const {
     mainNav,
@@ -88,6 +91,7 @@ export default function GalleryPopup({
         {mainNav.prevEl && mainNav.nextEl && (
           <Swiper
             onSwiper={(swiper) => (mainSwiperRef.current = swiper)}
+            initialSlide={initialIndex}
             modules={[Navigation, Thumbs]}
             navigation={mainNav}
             thumbs={{ swiper: thumbsSwiper }}
