@@ -6,29 +6,74 @@ import GoogleIcon from "./SVGS/GoogleIcon";
 import { useTranslations } from "next-intl";
 import { siteMap } from "./_types/Common";
 
+const buttonClass =
+  "flex w-fit items-center gap-3 text-nowrap rounded-sm bg-white px-4 py-4 text-sm font-bold text-primary transition-all duration-500 hover:bg-[#DDDDDD] md:py-5";
+
 export default function SiteMap({ data }: { data: siteMap }) {
   const t = useTranslations();
+  const items = data.Repeater ?? [];
+
   return (
-    <div
-      className={`mx-auto flex max-w-[1910px] flex-col-reverse bg-gray lg:flex-row`}
-    >
-      <div className="w-full content-center px-4 py-6 md:py-[84px] lg:w-[50%] lg:px-10 lg:py-[100px] 2xl:p-[100px]">
-        <div className="space-y-5">
-          <h2 className="text-xl font-medium text-primary md:text-3xl lg:leading-tight xl:text-4xl">
+    <section className="w-full">
+      <div className="flex flex-col items-center gap-4 py-8 md:py-[42px]">
+        <div className="flex max-w-[900px] flex-col items-center gap-2 px-4 text-center">
+          <h2 className="text-3xl font-medium leading-[1.25] text-primary md:text-5xl xl:text-[60px]">
             {data.Title}
           </h2>
-          <h3 className="text-2xl text-primary opacity-50 xl:text-4xl">
-            {data.Description}
-          </h3>
-          <div className="flex gap-5">
+          {data.Description && (
+            <p className="text-base font-medium leading-[1.4] text-primary opacity-50 md:text-xl xl:text-2xl">
+              {data.Description}
+            </p>
+          )}
+        </div>
+        {data.Image?.data?.attributes && (
+          <div className="relative aspect-[4/3] w-full md:aspect-[1512/668]">
+            <Image
+              src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${data.Image.data.attributes.url}`}
+              alt={data.Image.data.attributes.alternativeText ?? ""}
+              fill
+              className="object-cover"
+              sizes="100vw"
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col items-center gap-4 bg-gray py-8 md:py-[42px]">
+        {items.length > 0 && (
+          <div className="w-full px-4 md:px-16">
+            <div className="grid grid-cols-2 gap-y-6 md:grid-cols-3 lg:grid-cols-5">
+              {items.map((item, index) => {
+                const [number, ...rest] = item.Title.trim().split(" ");
+                return (
+                  <div
+                    key={index}
+                    className="flex flex-col gap-3 pb-5 pe-4 ps-4 pt-2 md:gap-5 md:pe-10"
+                  >
+                    <p className="flex items-end gap-1 text-primary">
+                      <span className="font-Poppins text-5xl leading-[1.25] md:text-[72px]">
+                        {number}
+                      </span>
+                      <span className="text-sm font-medium leading-[1.25] opacity-50 md:text-xl">
+                        {rest.join(" ")}
+                      </span>
+                    </p>
+                    <p className="text-xs font-medium leading-[1.4] text-primary md:text-sm">
+                      {item.Description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {(data.Exploremorelink || data.GoogleMapsLink) && (
+          <div className="flex flex-wrap justify-center gap-3 px-4 md:gap-5">
             {data.Exploremorelink && (
-              <Link
-                href={data.Exploremorelink}
-                target="_blank"
-                className="flex w-fit items-center gap-3 text-nowrap rounded-sm bg-white px-3 py-[18px] text-sm font-bold text-primary transition-all duration-500 hover:bg-[#DDDDDD] md:text-base"
-              >
+              <Link href={data.Exploremorelink} target="_blank" className={buttonClass}>
                 {t("data.discover_more")}
-                <span className="h-4 w-4 ltr:rotate-180">
+                <span className="h-5 w-5 ltr:rotate-180">
                   <ArrowLong />
                 </span>
               </Link>
@@ -37,7 +82,7 @@ export default function SiteMap({ data }: { data: siteMap }) {
               <Link
                 href={data.GoogleMapsLink}
                 target="_blank"
-                className="flex w-fit items-center gap-3 text-nowrap rounded-sm bg-white px-3 py-[18px] text-sm font-bold text-primary transition-all duration-500 hover:bg-[#DDDDDD] md:text-base"
+                className={`${buttonClass} md:text-base`}
               >
                 {t("data.google_link")}
                 <span className="h-5 w-5">
@@ -46,51 +91,8 @@ export default function SiteMap({ data }: { data: siteMap }) {
               </Link>
             )}
           </div>
-          <div className="-mx-4 flex overflow-x-auto lg:mx-0 lg:flex-wrap lg:overflow-auto">
-            {data.Repeater.map(
-              (item: { Title: string; Description: string }, index: number) => {
-                const [number, word] = item.Title.split(" ");
-                return (
-                  <div
-                    key={index}
-                    className={`w-[50%] flex-mobile p-5 pt-2 space-y-5 leading-[75px]  lg:border-gray2 border-transparent
-                        ${
-                          data.Repeater.length - 1 === index ||
-                          data.Repeater.length - 2 === index
-                            ? ""
-                            : "border-b"
-                        }
-                        ${index % 2 == 0 ? "" : " border-s"} `}
-                  >
-                    <p className="flex items-end text-primary">
-                      <span className="font-Poppins text-[60px] md:text-[80px]">
-                        {number}
-                      </span>
-                      <span className="text-sm opacity-50 md:text-xl">
-                        {word}
-                      </span>
-                    </p>
-                    <p className="text-xs font-medium text-primary md:text-sm">
-                      {item.Description}
-                    </p>
-                  </div>
-                );
-              }
-            )}
-          </div>
-        </div>
+        )}
       </div>
-      {data.Image?.data?.attributes && (
-        <div className="relative aspect-[822/800] w-full lg:aspect-[800/734] lg:w-[50%]">
-          <Image
-            src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${data.Image.data.attributes.url}`}
-            alt={data.Image.data.attributes.alternativeText ?? ""}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
-        </div>
-      )}
-    </div>
+    </section>
   );
 }

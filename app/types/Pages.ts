@@ -6,6 +6,7 @@ import { BoxProps, LaunchingProps, LogoProps, WidgetProps } from "./HomePage";
 import { LighthouseWidgetProps } from "./LighthouseWidget";
 import { LandScapeProps, PartnerShipProps } from "./PartnerShip";
 import { UnitsProps } from "./UnitWidget";
+import { GalleryStyle, ModelsGalleryProps } from "./ModelsGallery";
 
 export interface CalendlyProps {
   data: {
@@ -183,6 +184,8 @@ export interface SingleProjectProps {
       Units: UnitsProps;
       PartnerSection: PartnerShipProps;
       Gallery: { data: singleImage[] };
+      GalleryStyle?: GalleryStyle | null;
+      ModelsGallery?: ModelsGalleryProps | null;
       Button?: {
         ButtonText: string;
         Buttonlink: string;

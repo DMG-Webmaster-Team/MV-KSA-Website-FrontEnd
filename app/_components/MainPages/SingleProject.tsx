@@ -9,6 +9,7 @@ import LandScape from "../LandScape";
 import Units from "../Units";
 import PartnerShipSection from "../PartnerShipSection";
 import Gallery from "../Gallery";
+import ModelsGallery from "../ModelsGallery";
 import AmenitiesSection from "../CommonComp/AmenitiesSection";
 import { SingleProjectProps } from "@/app/types/Pages";
 
@@ -70,8 +71,13 @@ export default function SingleProject({ data }: SingleProjectProps) {
       )}
       <LandScape data={data.MainData.Landscape} />
      {data.MainData.Units&& <Units data={data.MainData.Units} ProjectSlug={data.MainData.slug} />}
-      {data.MainData.Gallery?.data?.length > 0 && (
-        <Gallery data={data.MainData.Gallery} />
+      {data.MainData.GalleryStyle === "models" &&
+      data.MainData.ModelsGallery?.Models?.length ? (
+        <ModelsGallery data={data.MainData.ModelsGallery} />
+      ) : (
+        data.MainData.Gallery?.data?.length > 0 && (
+          <Gallery data={data.MainData.Gallery} />
+        )
       )}
 
       <PartnerShipSection data={data.MainData.PartnerSection} />

@@ -3,6 +3,7 @@ export interface PartnerShipProps {
     Link: string,
     Logo: {
         data: {
+            id: number;
             attributes: {
                 url: string;
                 alternativeText: string;
