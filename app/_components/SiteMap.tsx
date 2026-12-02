@@ -15,7 +15,7 @@ export default function SiteMap({ data }: { data: siteMap }) {
 
   return (
     <section className="w-full">
-      <div className="flex flex-col items-center gap-4 pt-8 md:pt-[42px]">
+      <div className="flex flex-col items-center gap-4 pb-[42px] pt-8 md:pt-[42px]">
         <div className="flex max-w-[900px] flex-col items-center gap-2 px-4 text-center">
           <h2 className="text-3xl font-medium leading-[1.25] text-primary md:text-5xl xl:text-[60px]">
             {data.Title}
@@ -28,15 +28,16 @@ export default function SiteMap({ data }: { data: siteMap }) {
         </div>
         {data.Image?.data?.attributes && (
           <div className="mx-auto w-full max-w-[1448px] px-4">
-            <div className="relative aspect-[4/3] w-full md:aspect-[1512/668]">
-              <Image
-                src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${data.Image.data.attributes.url}`}
-                alt={data.Image.data.attributes.alternativeText ?? ""}
-                fill
-                className="object-cover"
-                sizes="(max-width: 1448px) 100vw, 1416px"
-              />
-            </div>
+            {/* Never cropped: the API sends no dimensions, so the image keeps its
+                own ratio, fills the container width and caps tall maps at 85vh. */}
+            <Image
+              src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${data.Image.data.attributes.url}`}
+              alt={data.Image.data.attributes.alternativeText ?? ""}
+              width={0}
+              height={0}
+              className="h-auto max-h-[85vh] w-full object-contain"
+              sizes="(max-width: 1448px) 100vw, 1416px"
+            />
           </div>
         )}
       </div>
