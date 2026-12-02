@@ -54,6 +54,23 @@ function DownloadIcon() {
   );
 }
 
+// CMS editors may type just the number ("2", "140") or the full label
+// ("2 غرفة نوم", "140m²"); add the unit only when it is missing.
+const isBareNumber = (v: string) => /^\s*[\d٠-٩.,]+\s*$/.test(v);
+
+function formatBedrooms(
+  value: string,
+  t: ReturnType<typeof useTranslations>
+) {
+  if (!isBareNumber(value)) return value;
+  const count = Number(value.trim().replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))));
+  return t("Models.bedrooms", { count: Number.isNaN(count) ? 0 : count, value: value.trim() });
+}
+
+function formatArea(value: string) {
+  return isBareNumber(value) ? `${value.trim()}m²` : value;
+}
+
 // Gradient + title, amenities and brochure link over a model image.
 // Shared by the slider and the "All images" popup.
 function ModelCaption({ model }: { model: ModelSlide }) {
@@ -73,18 +90,22 @@ function ModelCaption({ model }: { model: ModelSlide }) {
             <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
               {model.Bedrooms && (
                 <span className="flex items-center gap-2">
-                  <span className="h-[18px] w-5">
+                  <span className="flex h-[18px] w-5 shrink-0">
                     <BedIcon />
                   </span>
-                  {model.Bedrooms}
+                  <span className="leading-none">
+                    {formatBedrooms(model.Bedrooms, t)}
+                  </span>
                 </span>
               )}
               {model.Area && (
                 <span className="flex items-center gap-2">
-                  <span className="h-5 w-5">
+                  <span className="flex h-5 w-5 shrink-0">
                     <AreaIcon />
                   </span>
-                  <span dir="ltr">{model.Area}</span>
+                  <span dir="ltr" className="leading-none">
+                    {formatArea(model.Area)}
+                  </span>
                 </span>
               )}
             </div>
