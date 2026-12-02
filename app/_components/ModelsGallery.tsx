@@ -188,12 +188,12 @@ export default function ModelsGallery({
                   key={index}
                   className="!w-[85%] max-w-[1024px] md:!w-[68%]"
                 >
-                  <div className="relative aspect-[4/5] w-full overflow-hidden sm:aspect-[1024/576]">
+                  <div className="group relative aspect-[4/5] w-full overflow-hidden sm:aspect-[1024/576]">
                     <Image
                       src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${image.url}`}
                       alt={image.alternativeText ?? model.Title ?? ""}
                       fill
-                      className="object-cover"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       sizes="(max-width: 768px) 85vw, (max-width: 1506px) 68vw, 1024px"
                     />
                     <ModelCaption model={model} />
