@@ -13,7 +13,8 @@ export default function PartnerShipSection({
       <h2 className=" text-primary text-center md:text-[52px] md:leading-[65px] text-[28px] font-medium">
         {data.Title}
       </h2>
-      {data.Logo?.data?.map((logoItem: any) => {
+      <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10">
+        {data.Logo?.data?.map((logoItem) => {
         const imageElement = (
           <Image
             key={logoItem.id}
@@ -29,19 +30,20 @@ export default function PartnerShipSection({
             key={logoItem.id}
             href={data.Link}
             target="_blank"
-            className="md:w-[207px] w-[150px] relative mx-auto aspect-[208/300] block"
+            className="md:w-[207px] w-[150px] relative aspect-[208/300] block"
           >
             {imageElement}
           </Link>
         ) : (
           <div
             key={logoItem.id}
-            className="md:w-[207px] w-[150px] relative mx-auto aspect-[208/300]"
+            className="md:w-[207px] w-[150px] relative aspect-[208/300]"
           >
             {imageElement}
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

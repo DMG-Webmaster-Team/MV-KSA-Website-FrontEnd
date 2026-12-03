@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { useEffect } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/thumbs";
@@ -14,9 +15,15 @@ import Close from "./SVGS/Close";
 export default function GalleryPopup({
   Images,
   onClickHandle,
+  renderOverlay,
+  initialIndex = 0,
 }: {
   Images: singleImage[];
   onClickHandle: () => void;
+  /** Optional content drawn over each main slide (e.g. model captions). */
+  renderOverlay?: (index: number) => React.ReactNode;
+  /** Slide to show first. */
+  initialIndex?: number;
 }) {
   const {
     mainNav,
@@ -31,12 +38,26 @@ export default function GalleryPopup({
     // goToPrevImage,
     // goToNextImage,
   } = useGallerySwiper(Images.length);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClickHandle();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClickHandle]);
   return (
     <motion.div
+      // Clicking the dark backdrop (anything but an image, thumb or control) closes.
+      onClick={(e) => {
+        if (!(e.target as Element).closest(".swiper-slide, button, a")) {
+          onClickHandle();
+        }
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-40 h-full w-full space-y-[60px] bg-[#222222] py-[50px]"
+      className="fixed inset-0 z-50 h-full w-full space-y-[60px] bg-[#222222] py-[50px]"
     >
       <button
         onClick={onClickHandle}
@@ -48,7 +69,7 @@ export default function GalleryPopup({
       </button>
       {/* Main Swiper */}
       <div className="relative mx-auto h-[calc(87%-60px)] max-w-[1448px] px-4">
-        <div className="absolute inset-0 z-10 flex w-full items-center justify-between px-4">
+        <div className="pointer-events-none absolute inset-0 z-10 flex w-full items-center justify-between px-8 md:px-10 [&>button]:pointer-events-auto">
           <button
             ref={mainPrevRef}
             className="flex rounded-full bg-Gray05 p-3 text-primary transition-all duration-500 hover:bg-primary hover:text-Gray05"
@@ -70,13 +91,14 @@ export default function GalleryPopup({
         {mainNav.prevEl && mainNav.nextEl && (
           <Swiper
             onSwiper={(swiper) => (mainSwiperRef.current = swiper)}
+            initialSlide={initialIndex}
             modules={[Navigation, Thumbs]}
             navigation={mainNav}
             thumbs={{ swiper: thumbsSwiper }}
             className="h-full"
             slidesPerView={1}
           >
-            {Images?.map((image) => (
+            {Images?.map((image, index) => (
               <SwiperSlide key={image.id} className="relative aspect-[464/300]">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${image.attributes.url}`}
@@ -84,6 +106,7 @@ export default function GalleryPopup({
                   fill
                   className="object-cover"
                 />
+                {renderOverlay?.(index)}
               </SwiperSlide>
             ))}
           </Swiper>
@@ -91,7 +114,7 @@ export default function GalleryPopup({
       </div>
 
       {/* Thumbs Swiper */}
-      <div className="relative mx-auto w-fit max-w-[1448px] px-4">
+      <div className="relative mx-auto w-full max-w-[1448px] px-4">
         <button
           ref={thumbPrevRef}
           onClick={() => {
@@ -126,11 +149,10 @@ export default function GalleryPopup({
           <Swiper
             onSwiper={setThumbsSwiper}
             watchSlidesProgress
-            slidesPerView={10}
+            slidesPerView="auto"
             slideToClickedSlide
             spaceBetween={10}
-            initialSlide={4}
-            centeredSlides
+            centerInsufficientSlides
             className="h-[13%]"
           >
             {Images?.map((image) => (
