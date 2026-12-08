@@ -9,6 +9,9 @@ export default function LandScape({ data }: { data: LandScapeProps }) {
 
   return (
     <>
+      <h2 className="px-4 pb-8 pt-8 text-center text-3xl font-medium leading-[1.25] text-primary md:pb-[42px] md:pt-[42px] md:text-5xl xl:text-[60px]">
+        {t("data.project_masterplan")}
+      </h2>
       <div className="relative h-[60vh] max-h-[800px] w-full md:h-[96vh]">
         {data?.Image?.data && (
           <Image

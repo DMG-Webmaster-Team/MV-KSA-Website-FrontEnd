@@ -45,13 +45,14 @@ export default function SiteMap({ data }: { data: siteMap }) {
       <div className="flex flex-col items-center gap-4 bg-gray py-8 md:py-[42px]">
         {items.length > 0 && (
           <div className="w-full px-4 md:px-16">
-            <div className="grid grid-cols-2 gap-y-6 md:grid-cols-3 lg:grid-cols-5">
+            {/* Flex-wrap instead of grid so an incomplete last row is centered. */}
+            <div className="flex flex-wrap justify-center gap-y-6">
               {items.map((item, index) => {
                 const [number, ...rest] = item.Title.trim().split(" ");
                 return (
                   <div
                     key={index}
-                    className="flex flex-col gap-3 pb-5 pe-4 ps-4 pt-2 md:gap-5 md:pe-10"
+                    className="flex w-1/2 flex-col gap-3 pb-5 pe-4 ps-4 pt-2 md:w-1/3 md:gap-5 md:pe-10 lg:w-1/5"
                   >
                     <p className="flex items-end gap-1 text-primary">
                       <span className="font-Poppins text-5xl leading-[1.25] md:text-[72px]">
