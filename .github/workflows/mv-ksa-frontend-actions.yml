@@ -14,7 +14,10 @@ jobs:
         run: docker build . --file Dockerfile --tag mv-ksa-frontend:1.0.0
 
       - name: Login to SWR
-        run: docker login -u me-east-1@HPUA91KHAW29LUCKZJOU -p a304d1580bfcb9bf443d6ff4eda337e2f35f2bd9cca017adea68bd4d9b40daf0 swr.me-east-1.myhuaweicloud.com
+        env:
+          SWR_USERNAME: ${{ secrets.SWR_USERNAME }}
+          SWR_PASSWORD: ${{ secrets.SWR_PASSWORD }}
+        run: echo "$SWR_PASSWORD" | docker login -u "$SWR_USERNAME" --password-stdin swr.me-east-1.myhuaweicloud.com
 
       - name: Push to SWR
         run: |
