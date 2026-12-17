@@ -8,6 +8,11 @@ export default withNextIntl("./i18n.ts")({
         protocol: "https",
         hostname: "mv-ksa.cloudhosta.com",
       },
+      // CMS on CloudClusters ("Mountain View KSA" app)
+      {
+        protocol: "https",
+        hostname: "strapi-206788-0.cloudclusters.net",
+      },
     ],
     // Enable image optimization
     unoptimized: false,
