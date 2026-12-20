@@ -13,6 +13,11 @@ export default withNextIntl("./i18n.ts")({
         protocol: "https",
         hostname: "strapi-206788-0.cloudclusters.net",
       },
+      // CMS custom domain (same CloudClusters server)
+      {
+        protocol: "https",
+        hostname: "admin.mountainviewksa.com",
+      },
     ],
     // Enable image optimization
     unoptimized: false,
